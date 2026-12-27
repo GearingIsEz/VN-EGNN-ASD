@@ -119,37 +119,35 @@ The 4A scoring threshold is separate from the 2A preprocessing tolerance
 
 ### File write locations
 
-With the commands above, `$asdRoot` is `data/vnegnn/asd_full/` and `$asdOut` is `logs/asd_full_<timestamp>/`.
+With the commands above, `$asdRoot` is `data/vnegnn/asd_full/` and `$asdOut` is `logs/asd_full_<timestamp>/`
 
 | Location | Contents |
 | --- | --- |
-| `$asdRoot/sources/` | Original downloaded PDB files. |
-| `$asdRoot/raw/<PDB_ID>/` | `protein.pdb`, `binding.npz`, `embeddings.npz` and `metadata.json` for each ready structure. |
-| `$asdRoot/preparation_report.json` | Preparation status and reasons for exclusions. |
-| `$asdRoot/splits/` | `prepared_ids_asd` lists prepared structures. `test_ids_asd` lists validated structures. Both are text files, not folders. |
-| `$asdRoot/processed/` | Cached graphs created by the loader. |
-| `$asdOut/run.json`, `checkpoint_backbone.json`, `evaluated_ids.txt` | Run status, model settings and selected structures. |
-| `$asdOut/predictions_raw.csv`, `predictions_ranked.csv` | Virtual-node coordinates and confidence scores before and after clustering and ranking. |
-| `$asdOut/metrics_per_site.csv`, `metrics_per_protein.csv` | Distances and hits per site, plus success rates per structure and budget. |
-| `$asdOut/metrics_summary.json` | Aggregate DCC and DCA success rates for all six budgets. |
+| `$asdRoot/sources/` | original downloaded PDB files |
+| `$asdRoot/raw/<PDB_ID>/` | `protein.pdb`, `binding.npz`, `embeddings.npz` and `metadata.json` for each ready structure |
+| `$asdRoot/preparation_report.json` | preparation status and reasons for exclusions |
+| `$asdRoot/splits/` | `prepared_ids_asd` lists prepared structures. `test_ids_asd` lists validated structures. Note that both are text files, not folders! |
+| `$asdRoot/processed/` | cached graphs created by the loader |
+| `$asdOut/run.json`, `checkpoint_backbone.json`, `evaluated_ids.txt` | run status, model settings and selected structures |
+| `$asdOut/predictions_raw.csv`, `predictions_ranked.csv` | virtual node coordinates and confidence scores before and after clustering and ranking |
+| `$asdOut/metrics_per_site.csv`, `metrics_per_protein.csv` | distances and hits per site, plus success rates per structure and budget |
+| `$asdOut/metrics_summary.json` | aggregate DCC and DCA success rates for all 6 budgets |
 
 ## File guide
 
-Use these exact filenames, without download suffixes such as `(1)`.
-
 | File | Role |
 | --- | --- |
-| [scripts/prepare_asd.py](scripts/prepare_asd.py) | Fetches structures, matches annotated sites, computes ESM-2 embeddings and writes the test split |
-| [scripts/check_asd_loader.py](scripts/check_asd_loader.py) | Checks prepared inputs and the first graph batch. Use `--inputs-only` to skip graph construction |
-| [scripts/evaluate_asd_local.py](scripts/evaluate_asd_local.py) | Loads the local checkpoint, runs inference and saves predictions and metrics |
-| [scripts/asd_eval_metrics.py](scripts/asd_eval_metrics.py) | Clusters and ranks pockets, scores sites and calculates both weighted averages |
-| [scripts/audit_asd_matching.py](scripts/audit_asd_matching.py) | Diagnoses missing or ambiguous ligand matches at 1–4 Å without changing the annotations |
-| [scripts/coach420_control.py](scripts/coach420_control.py) | Prepares a fixed COACH420 sample for a separate control run |
-| [src/datasets/asd_dataset.py](src/datasets/asd_dataset.py) | Builds or reuses VN-EGNN graphs and supplies ordered test and prediction batches |
-| [src/datasets/asd_validation.py](src/datasets/asd_validation.py) | Checks split IDs and NPZ arrays, then fingerprints the inputs for the graph cache |
+| [scripts/prepare_asd.py](scripts/prepare_asd.py) | fetches structures, matches annotated sites, computes ESM-2 embeddings and writes the test split |
+| [scripts/check_asd_loader.py](scripts/check_asd_loader.py) | checks prepared inputs and the first graph batch, you can use `--inputs-only` to skip graph construction |
+| [scripts/evaluate_asd_local.py](scripts/evaluate_asd_local.py) | loads the local checkpoint, runs inference and saves predictions and metrics |
+| [scripts/asd_eval_metrics.py](scripts/asd_eval_metrics.py) | clusters and ranks pockets, scores sites and calculates both weighted averages |
+| [scripts/audit_asd_matching.py](scripts/audit_asd_matching.py) | diagnoses missing or ambiguous ligand matches at 1–4 A without changing the annotations |
+| [scripts/coach420_control.py](scripts/coach420_control.py) | prepares a fixed COACH420 sample for a separate control run |
+| [src/datasets/asd_dataset.py](src/datasets/asd_dataset.py) | builds or reuses VN EGNN graphs and supplies ordered test and prediction batches |
+| [src/datasets/asd_validation.py](src/datasets/asd_validation.py) | checks split IDs and NPZ arrays, then fingerprints the inputs for the graph cache |
 | [configs/data/asd.yaml](configs/data/asd.yaml) | Hydra config for the ASD data module |
 
-## Optional checks
+## Optional checks for testing
 
 <details>
 <summary><strong>Audit ligand matching</strong> on the first 20 annotated structures</summary>
@@ -158,14 +156,13 @@ Use these exact filenames, without download suffixes such as `(1)`.
 python scripts/audit_asd_matching.py --csv $asdCsv --sources "$asdRoot/sources" --limit 20 --output logs/asd_matching_audit20
 ```
 
-Use a new output directory. Read `matching_audit.json` for structure-level decisions and `matching_per_site.csv` for candidate distances when sites were audited. The audit starts from the CSV, so it includes attempts that did not enter the test split.
-
+Use a new output directory. Read `matching_audit.json` for structure level decisions and `matching_per_site.csv` for candidate distances when sites were audited. The audit starts from the CSV, so it includes attempts that didnt enter the test split
 </details>
 
 <details>
 <summary><strong>COACH420 control</strong> with the same checkpoint and evaluator</summary>
 
-This requires the repository's `scripts/extract_binding_info.py`, its dependencies (`click`, `rootutils`, `rdkit`), and the COACH420 data under `data/vnegnn/coach420/`: `splits/test_ids_coach420` and `raw/<ID>/` folders containing `protein.pdb` and ligand files.
+This requires the repository's `scripts/extract_binding_info.py`, its dependencies (`click`, `rootutils`, `rdkit`), and the COACH420 data under `data/vnegnn/coach420/`: `splits/test_ids_coach420` and `raw/<ID>/` folders containing `protein.pdb` and ligand files
 
 ```powershell
 python scripts/coach420_control.py --stage select --count 20 --seed 42
@@ -174,6 +171,6 @@ python scripts/coach420_control.py --stage embeddings --device $device
 python scripts/evaluate_asd_local.py --root data/vnegnn/coach420_control20 --split-file splits/test_ids_control --device $device --output logs/coach420_control20
 ```
 
-Start with a new `data/vnegnn/coach420_control20/` path. It contains `validation_report.json` for the fixed sample; failed selections are not replaced. The scores are in `logs/coach420_control20/metrics_summary.json`. This checks the pipeline on a subset.
-
+Start with a new `data/vnegnn/coach420_control20/` path. It contains `validation_report.json` for the fixed sample, and failed selections arentreplaced.
+The scores are in `logs/coach420_control20/metrics_summary.json`, and this checks the pipeline on a subset
 </details>
