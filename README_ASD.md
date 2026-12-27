@@ -15,9 +15,9 @@ To run you need these two files:
 Preparation downloads missing PDB structures and ESM-2 weights and creates the protein folders and NPZ files. `--depth unused-zero` skips MSMS because this backbone ignores residue depth. COACH420 is optional (used for the control test)
 
 <details>
-<summary><strong>Python installation</strong> Expand for a Windows setup example.</summary>
+<summary><strong>Python installation</strong> (expand for a Windows setup)</summary>
 
-Use a 64-bit Python interpreter, for example Python 3.12. Skip these installs if your VN-EGNN setup already works. The commands below target PyTorch 2.13.0. Choose **one** build: `cu126` for a compatible NVIDIA GPU or `cpu` for CPU only.
+Use a 64-bit Python interpreter, e.g. Python 3.12. You can skip these installs if your VN-EGNN setup already works. The commands below target PyTorch 2.13.0. Choose one of the two builds: `cu126` for a compatible NVIDIA GPU or `cpu` for CPU only
 
 ```powershell
 $build = "cu126"
@@ -26,11 +26,11 @@ python -m pip install torch-geometric==2.8.0.post1 numpy scipy biopython fair-es
 python -m pip install --only-binary=:all: "pyg_lib>=0.6.0" -f "https://data.pyg.org/whl/torch-2.13.0+${build}.html"
 ```
 
-The graph builder uses `radius_graph`. Its extension must match **the installed PyTorch build**. For a different version, use the [PyTorch installation guide](https://pytorch.org/get-started/locally/) and [PyG wheel table](https://pytorch-geometric.readthedocs.io/en/latest/install/installation.html). The `fair-esm` package supplies the `esm` import. The repository imports `wandb` even though the local evaluator reads the checkpoint directly.
+The graph builder uses `radius_graph`. Its extension must match the installed PyTorch build. For a different version, use the [PyTorch installation guide](https://pytorch.org/get-started/locally/) and [PyG wheel table](https://pytorch-geometric.readthedocs.io/en/latest/install/installation.html). The `fair-esm` package supplies the `esm` import. The repository imports `wandb` even though the local evaluator reads the checkpoint directly
 
 </details>
 
-**Repository import fix:** If you get `No module named 'src.models.utils'`, check `src/models/vnegnn/vnegnn.py`. In the [project revision](https://github.com/ml-jku/vnegnn/tree/1d1f922cb9f015d4793e7804cbc9b8b248c68498), `CoorsNorm` lives in the adjacent `utils.py`. Change the import in `vnegnn.py` to `from .utils import CoorsNorm`.
+Repository import fix: If you get `No module named 'src.models.utils'`, check `src/models/vnegnn/vnegnn.py`. In the [project revision](https://github.com/ml-jku/vnegnn/tree/1d1f922cb9f015d4793e7804cbc9b8b248c68498), `CoorsNorm` lives in the adjacent `utils.py`. Change the import in `vnegnn.py` to `from .utils import CoorsNorm`
 
 ## Quick start
 
