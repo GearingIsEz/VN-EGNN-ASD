@@ -30,11 +30,11 @@ The graph builder uses `radius_graph`. Its extension must match the installed Py
 
 </details>
 
-Repository import fix: If you get `No module named 'src.models.utils'`, check `src/models/vnegnn/vnegnn.py`. In the [project revision](https://github.com/ml-jku/vnegnn/tree/1d1f922cb9f015d4793e7804cbc9b8b248c68498), `CoorsNorm` lives in the adjacent `utils.py`. Change the import in `vnegnn.py` to `from .utils import CoorsNorm`
+Repository import fix: If you get `No module named 'src.models.utils'`, check `src/models/vnegnn/vnegnn.py`. In the [original VN-EGNN repo](https://github.com/ml-jku/vnegnn/tree/1d1f922cb9f015d4793e7804cbc9b8b248c68498), `CoorsNorm` lives in the adjacent `utils.py`. Change the import in `vnegnn.py` to `from .utils import CoorsNorm`
 
 ## Quick start
 
-Use the same PowerShell session throughout. Set `$device` to `cpu` if the check prints `False`.
+Use the same PowerShell session throughout. Set `$device` to `cpu` if the check prints `False`
 
 ```powershell
 python -c "import torch, torch_geometric, esm; print('CUDA available:', torch.cuda.is_available())"
@@ -43,13 +43,13 @@ $asdCsv = "data/vnegnn/asd/asd_data.csv"
 $asdRoot = "data/vnegnn/asd_full"
 ```
 
-**1. Prepare once, in a fresh folder.** Skip this step if `$asdRoot/splits/test_ids_asd` already lists your structures. Repeating preparation clears that list. Use the existing data root if yours differs.
+1. Prepare once in a fresh folder, or skip this step if `$asdRoot/splits/test_ids_asd` already lists your structures. Repeating preparation clears that list. Use the existing data root if yours differs
 
 ```powershell
 python scripts/prepare_asd.py --stage all --csv $asdCsv --root $asdRoot --depth unused-zero --match-tolerance 2.0 --device $device
 ```
 
-**2. Evaluate and read the scores.** Continue once `Evaluation-ready` shows a nonzero count. This runs the full validated split and displays Top M.
+2. Evaluate and read the scores, continue once `Evaluation-ready` shows a nonzero count. This runs the full validated split and displays Top M
 
 ```powershell
 $asdOut = "logs/asd_full_$(Get-Date -Format yyyyMMdd_HHmmss)"
@@ -59,7 +59,7 @@ Get-Content "$asdOut/run.json" -Raw | ConvertFrom-Json | Select-Object status, s
 (Get-Content "$asdOut/metrics_summary.json" -Raw | ConvertFrom-Json).topM
 ```
 
-`--split-file` is relative to `--root`. For a quick inference check on prepared data, append `--limit 1` to the evaluator and use a new output directory. Without `--output`, it creates `logs/asd_local_<timestamp>/`. An explicit output directory must **not already exist**.
+`--split-file` is relative to `--root`. For a quick inference check on prepared data, add `--limit 1` to the evaluator and use a new output directory. Without `--output` it creates `logs/asd_local_<timestamp>/`. An explicit output directory MUSTN'T already exist
 
 <details>
 <summary><strong>Optional first run:</strong> check one known structure (4BXC) in a separate folder.</summary>
