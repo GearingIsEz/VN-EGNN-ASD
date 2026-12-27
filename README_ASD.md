@@ -4,15 +4,13 @@ Run a fixed VN-EGNN checkpoint on structures with annotated allosteric sites. Th
 
 ## Setup
 
-Run the commands in **PowerShell from the VN-EGNN repository root** (the folder containing `scripts/`, `src/` and `configs/`)
+Run the commands in PowerShell from the VN-EGNN repository root (the folder containing `scripts/`, `src/` and `configs/`)
 The folder `vnegnn-asd-tools` contains all the new files required for evaluating ASD
 
-Supply these two files:
+To run you need these two files:
 
-| Repository path | What to put there |
-| --- | --- |
-| `data/vnegnn/asd/asd_data.csv` | Original ASD annotations. The script reads `pdb_id`, `ligand_id`, `num_pockets`, `pocket_centers` and `allosteric`. |
-| `checkpoints/best_zero_shot.ckpt` | Trusted Lightning checkpoint with the VN-EGNN weights and configuration. |
+- `data/vnegnn/asd/asd_data.csv`, the original ASD annotations. The script reads `pdb_id`, `ligand_id`, `num_pockets`, `pocket_centers` and `allosteric`
+- `checkpoints/best_zero_shot.ckpt`, a Lightning checkpoint with the VN-EGNN weights and configuration
 
 Preparation downloads missing PDB structures and ESM-2 weights and creates the protein folders and NPZ files. `--depth unused-zero` skips MSMS because this backbone ignores residue depth. COACH420 is optional.
 
