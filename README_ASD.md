@@ -27,7 +27,6 @@ python -m pip install --only-binary=:all: "pyg_lib>=0.6.0" -f "https://data.pyg.
 ```
 
 The graph builder uses `radius_graph`. Its extension must match the installed PyTorch build. For a different version, use the [PyTorch installation guide](https://pytorch.org/get-started/locally/) and [PyG wheel table](https://pytorch-geometric.readthedocs.io/en/latest/install/installation.html). The `fair-esm` package supplies the `esm` import. The repository imports `wandb` even though the local evaluator reads the checkpoint directly
-
 </details>
 
 Repository import fix: If you get `No module named 'src.models.utils'`, check `src/models/vnegnn/vnegnn.py`. In the [original VN-EGNN repo](https://github.com/ml-jku/vnegnn/tree/1d1f922cb9f015d4793e7804cbc9b8b248c68498), `CoorsNorm` lives in the adjacent `utils.py`. Change the import in `vnegnn.py` to `from .utils import CoorsNorm`
@@ -59,10 +58,10 @@ Get-Content "$asdOut/run.json" -Raw | ConvertFrom-Json | Select-Object status, s
 (Get-Content "$asdOut/metrics_summary.json" -Raw | ConvertFrom-Json).topM
 ```
 
-`--split-file` is relative to `--root`. For a quick inference check on prepared data, add `--limit 1` to the evaluator and use a new output directory. Without `--output` it creates `logs/asd_local_<timestamp>/`. An explicit output directory MUSTN'T already exist
+`--split-file` is relative to `--root`. For a quick inference check on prepared data, add `--limit 1` to the evaluator and use a new output directory. Without `--output` it creates `logs/asd_local_<timestamp>/`. An explicit output directory MUST NOT already exist
 
 <details>
-<summary><strong>Optional first run:</strong> check one known structure (4BXC) in a separate folder.</summary>
+<summary><strong>Test run (optional):</strong> checking one known structure (4BXC) in a separate folder</summary>
 
 ```powershell
 python scripts/prepare_asd.py --stage all --csv $asdCsv --root data/vnegnn/asd_demo --ids 4BXC --depth unused-zero --match-tolerance 2.0 --device $device
@@ -70,14 +69,13 @@ python scripts/check_asd_loader.py --root data/vnegnn/asd_demo
 python scripts/evaluate_asd_local.py --root data/vnegnn/asd_demo --device $device
 ```
 
-The original 4BXC run had two sites, six ranked pockets and zero hits. A completed run with zero hits is valid. The first CSV structure failed matching, so use `--ids 4BXC` rather than `--limit 1` during preparation.
-
+The original 4BXC run had two sites, six ranked pockets and zero hits. A completed run with zero hits is valid. The first CSV structure failed matching, so use `--ids 4BXC` rather than `--limit 1` during preparation
 </details>
 
 <details>
 <summary><strong>Run in stages or resume</strong> instead of using <code>--stage all</code></summary>
 
-Run both steps for new inputs. If geometry is ready, start at `embeddings`. It recomputes features for all selected structures. `--overwrite` during preparation replaces generated folders, including old embeddings.
+Run both steps for new inputs. If the geometry is ready, start at `embeddings`. It recomputes features for all selected structures. `--overwrite` during preparation replaces generated folders, including old embeddings
 
 ```powershell
 python scripts/prepare_asd.py --stage prepare --csv $asdCsv --root $asdRoot --depth unused-zero --match-tolerance 2.0
@@ -85,47 +83,40 @@ python scripts/prepare_asd.py --stage embeddings --csv $asdCsv --root $asdRoot -
 (Get-Content "$asdRoot/splits/test_ids_asd").Count
 ```
 
-- **Prepare** groups rows with `allosteric=1` by PDB ID and preserves the CSV centers. Each site must match a unique ligand copy within **2 Å** using the ligand or contact-atom centroid. Unresolved structures are recorded in `preparation_report.json`. This is a geometric check, not proof that each ligand copy is allosteric.
-- **Embeddings** computes ESM-2 features per chain, validates them and writes the final test IDs.
+- 'Prepare' groups rows with `allosteric=1` by PDB ID and preserves the CSV centers. Each site must match a unique ligand copy within 2A using the ligand or contact atom centroid. Unresolved structures are recorded in `preparation_report.json`. Do note that this is a geometric check, not a proof that each ligand copy is allosteric!
+- 'Embeddings' computes ESM-2 features per chain, validates them and writes the final test IDs
 
-To rebuild the test list from existing files **without recomputing embeddings**, run:
+To rebuild the test list from existing files without recomputing embeddings, run:
 
 ```powershell
 python scripts/prepare_asd.py --stage validate --csv $asdCsv --root $asdRoot
 ```
-
 </details>
 
-<details>
-<summary><strong>Check the loader and checkpoint</strong> before a large evaluation</summary>
 
-Check every input and the first graph batch, then load the checkpoint without predicting.
+<details>
+<summary><strong>Check the loader and checkpoint</strong> before a big eval</summary>
+
+You must check every input and the first graph batch, then load the checkpoint without predicting
 
 ```powershell
 python scripts/check_asd_loader.py --root $asdRoot
 python scripts/evaluate_asd_local.py --root $asdRoot --device $device --check-only
 ```
 
-If `radius_graph` fails, check that `pyg_lib` matches PyTorch and its CPU/CUDA build. For a graph cache mismatch, rerun the first command with `--force-reload`.
-
+If `radius_graph` fails, check that `pyg_lib` matches PyTorch and its CPU/CUDA build. For a graph cache mismatch, rerun the first command with `--force-reload`
 </details>
 
 ## Results
 
-Open **`$asdOut/metrics_summary.json`** for the scores. Check `run.json` first: `status` must be `complete`. A failed run can leave partial CSVs, and `--check-only` produces metadata only.
+Open `$asdOut/metrics_summary.json` for the scores. Check `run.json` first: `status` should be `complete`. A failed run can leave partial CSVs, and `--check-only` produces metadata only
 
-The terminal prints **Top M**: take the M highest-ranked pockets for a structure with M reference sites, or all pockets if fewer are available. The JSON also includes `top1`, `top3`, `top5`, `topM_plus2` and `all`. Rates are fractions: multiply by 100 for percentages.
-
-**Reference run:** 1,765 PDB entries had positive annotations. Preprocessing excluded 536; the checkpoint evaluated **1,229 structures with 2,785 sites**. Exclusions are not model misses. These are comparison values for the supplied data and weights, not required outputs for a subset.
-
-| Top M at ≤ 4 Å | Site-weighted | Protein-weighted |
-| --- | ---: | ---: |
-| DCC: nearest prediction to the annotated center | 11.02% (307/2,785) | 18.07% |
-| DCA: nearest prediction to any matched ligand atom | 17.20% (479/2,785) | 26.32% |
+The terminal prints Top M, where we take the M highest-ranked pockets for a structure with M reference sites, or all pockets if fewer are available. 
+The JSON also includes `top1`, `top3`, `top5`, `topM_plus2` and `all`. Note that the rates are fractions and not in %
 
 Each reference site is scored independently. Site weighting gives every site equal weight. Protein weighting averages the fraction of sites found in each structure. The **4 Å** scoring threshold is separate from the **2 Å** preprocessing tolerance.
 
-### Where files are written
+### File write locations
 
 With the commands above, `$asdRoot` is `data/vnegnn/asd_full/` and `$asdOut` is `logs/asd_full_<timestamp>/`.
 
