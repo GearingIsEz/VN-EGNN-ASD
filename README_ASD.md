@@ -5,7 +5,7 @@ The set up is intended for a local eval, this is why i went into detail in the i
 ## Setup
 
 Run the commands in PowerShell from the VN-EGNN repository root (the folder containing `scripts/`, `src/` and `configs/`).
-The folder `vnegnn-asd-tools` contains all the new files, just in case
+The folder `vnegnn-asd-tools` contains all the new files, you can just drop them into the "vanilla" VN-EGNN directory (check the file guide at the bottom for their locations)
 
 To run you need these two files:
 
