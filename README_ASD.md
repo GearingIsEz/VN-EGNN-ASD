@@ -1,10 +1,11 @@
-# VN-EGNN: allosteric site evaluation
+# VN-EGNN: ASD eval
 
-Run a fixed VN-EGNN checkpoint on structures with annotated allosteric sites. The scripts measure pocket localization without training or a Weights & Biases (W&B) login.
+Run a fixed VN-EGNN checkpoint on structures with annotated allosteric sites. The scripts measure pocket localization without training or a weights and biases login
 
 ## Setup
 
-Run the commands in **PowerShell from the VN-EGNN repository root**, the folder containing `scripts/`, `src/` and `configs/`. Merge the companion ZIP into the [VN-EGNN repository](https://github.com/ml-jku/vnegnn). It includes this guide and the nine additions only.
+Run the commands in **PowerShell from the VN-EGNN repository root** (the folder containing `scripts/`, `src/` and `configs/`)
+The folder `vnegnn-asd-tools` contains all the new files required for evaluating ASD
 
 Supply these two files:
 
