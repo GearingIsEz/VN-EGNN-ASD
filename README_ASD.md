@@ -2,8 +2,6 @@
 
 Run a fixed VN-EGNN checkpoint on structures with annotated allosteric sites. The scripts measure pocket localization without training or a Weights & Biases (W&B) login.
 
-**Already set up?** [Quick start](#quick-start) · [Results and output paths](#results) · [Nine project files](#file-guide) · [Optional checks](#optional-checks)
-
 ## Setup
 
 Run the commands in **PowerShell from the VN-EGNN repository root**, the folder containing `scripts/`, `src/` and `configs/`. Merge the companion ZIP into the [VN-EGNN repository](https://github.com/ml-jku/vnegnn). It includes this guide and the nine additions only.
@@ -150,15 +148,15 @@ Use these exact filenames, without download suffixes such as `(1)`.
 
 | File | Role |
 | --- | --- |
-| [scripts/prepare_asd.py](scripts/prepare_asd.py) | Fetches structures, matches annotated sites, computes ESM-2 embeddings and writes the test split. |
-| [scripts/check_asd_loader.py](scripts/check_asd_loader.py) | Checks prepared inputs and the first graph batch. Use `--inputs-only` to skip graph construction. |
-| [scripts/evaluate_asd_local.py](scripts/evaluate_asd_local.py) | Loads the local checkpoint, runs inference and saves predictions and metrics. |
-| [scripts/asd_eval_metrics.py](scripts/asd_eval_metrics.py) | Clusters and ranks pockets, scores sites and calculates both weighted averages. |
-| [scripts/audit_asd_matching.py](scripts/audit_asd_matching.py) | Diagnoses missing or ambiguous ligand matches at 1–4 Å without changing the annotations. |
-| [scripts/coach420_control.py](scripts/coach420_control.py) | Prepares a fixed COACH420 sample for a separate control run. |
-| [src/datasets/asd_dataset.py](src/datasets/asd_dataset.py) | Builds or reuses VN-EGNN graphs and supplies ordered test and prediction batches. |
-| [src/datasets/asd_validation.py](src/datasets/asd_validation.py) | Checks split IDs and NPZ arrays, then fingerprints the inputs for the graph cache. |
-| [configs/data/asd.yaml](configs/data/asd.yaml) | Hydra configuration for the ASD data module. The local commands above configure it directly and do not read this YAML. |
+| [scripts/prepare_asd.py](scripts/prepare_asd.py) | Fetches structures, matches annotated sites, computes ESM-2 embeddings and writes the test split |
+| [scripts/check_asd_loader.py](scripts/check_asd_loader.py) | Checks prepared inputs and the first graph batch. Use `--inputs-only` to skip graph construction |
+| [scripts/evaluate_asd_local.py](scripts/evaluate_asd_local.py) | Loads the local checkpoint, runs inference and saves predictions and metrics |
+| [scripts/asd_eval_metrics.py](scripts/asd_eval_metrics.py) | Clusters and ranks pockets, scores sites and calculates both weighted averages |
+| [scripts/audit_asd_matching.py](scripts/audit_asd_matching.py) | Diagnoses missing or ambiguous ligand matches at 1–4 Å without changing the annotations |
+| [scripts/coach420_control.py](scripts/coach420_control.py) | Prepares a fixed COACH420 sample for a separate control run |
+| [src/datasets/asd_dataset.py](src/datasets/asd_dataset.py) | Builds or reuses VN-EGNN graphs and supplies ordered test and prediction batches |
+| [src/datasets/asd_validation.py](src/datasets/asd_validation.py) | Checks split IDs and NPZ arrays, then fingerprints the inputs for the graph cache |
+| [configs/data/asd.yaml](configs/data/asd.yaml) | Hydra config for the ASD data module |
 
 ## Optional checks
 
