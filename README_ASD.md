@@ -12,10 +12,10 @@ To run you need these two files:
 - `data/vnegnn/asd/asd_data.csv`, the original ASD annotations. The script reads `pdb_id`, `ligand_id`, `num_pockets`, `pocket_centers` and `allosteric`
 - `checkpoints/best_zero_shot.ckpt`, a Lightning checkpoint with the VN-EGNN weights and configuration
 
-Preparation downloads missing PDB structures and ESM-2 weights and creates the protein folders and NPZ files. `--depth unused-zero` skips MSMS because this backbone ignores residue depth. COACH420 is optional.
+Preparation downloads missing PDB structures and ESM-2 weights and creates the protein folders and NPZ files. `--depth unused-zero` skips MSMS because this backbone ignores residue depth. COACH420 is optional (used for the control test)
 
 <details>
-<summary><strong>New Python installation?</strong> Expand for a Windows setup example.</summary>
+<summary><strong>Python installation</strong> Expand for a Windows setup example.</summary>
 
 Use a 64-bit Python interpreter, for example Python 3.12. Skip these installs if your VN-EGNN setup already works. The commands below target PyTorch 2.13.0. Choose **one** build: `cu126` for a compatible NVIDIA GPU or `cpu` for CPU only.
 
