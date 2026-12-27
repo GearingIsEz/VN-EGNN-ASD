@@ -1,6 +1,6 @@
 # VN-EGNN: ASD eval
 
-Run a fixed VN-EGNN checkpoint on structures with annotated allosteric sites. The scripts measure pocket localization without training or a weights and biases login
+The set up is intended for a local eval, this is why i went into detail in the import parts
 
 ## Setup
 
@@ -17,7 +17,7 @@ Preparation downloads missing PDB structures and ESM-2 weights and creates the p
 <details>
 <summary><strong>Python installation</strong> (expand for a Windows setup)</summary>
 
-Use a 64-bit Python interpreter, e.g. Python 3.12. You can skip these installs if your VN-EGNN setup already works. The commands below target PyTorch 2.13.0. Choose one of the two builds: `cu126` for a compatible NVIDIA GPU or `cpu` for CPU only
+Use something like Python 3.12. You can skip these installs if your VN-EGNN setup already works. The commands below target PyTorch 2.13.0. Choose one of the two builds: `cu126` for a compatible NVIDIA GPU or `cpu` for CPU only
 
 ```powershell
 $build = "cu126"
@@ -29,7 +29,7 @@ python -m pip install --only-binary=:all: "pyg_lib>=0.6.0" -f "https://data.pyg.
 The graph builder uses `radius_graph`. Its extension must match the installed PyTorch build. For a different version, use the [PyTorch installation guide](https://pytorch.org/get-started/locally/) and [PyG wheel table](https://pytorch-geometric.readthedocs.io/en/latest/install/installation.html). The `fair-esm` package supplies the `esm` import. The repository imports `wandb` even though the local evaluator reads the checkpoint directly
 </details>
 
-Repository import fix: If you get `No module named 'src.models.utils'`, check `src/models/vnegnn/vnegnn.py`. In the [original VN-EGNN repo](https://github.com/ml-jku/vnegnn/tree/1d1f922cb9f015d4793e7804cbc9b8b248c68498), `CoorsNorm` lives in the adjacent `utils.py`. Change the import in `vnegnn.py` to `from .utils import CoorsNorm`
+Note: If you get `No module named 'src.models.utils'`, check `src/models/vnegnn/vnegnn.py`. In the [original VN-EGNN repo](https://github.com/ml-jku/vnegnn/tree/1d1f922cb9f015d4793e7804cbc9b8b248c68498), `CoorsNorm` lives in the adjacent `utils.py`. Change the import in `vnegnn.py` to `from .utils import CoorsNorm`
 
 ## Quick start
 
@@ -114,7 +114,8 @@ Open `$asdOut/metrics_summary.json` for the scores. Check `run.json` first: `sta
 The terminal prints Top M, where we take the M highest-ranked pockets for a structure with M reference sites, or all pockets if fewer are available. 
 The JSON also includes `top1`, `top3`, `top5`, `topM_plus2` and `all`. Note that the rates are fractions and not in %
 
-Each reference site is scored independently. Site weighting gives every site equal weight. Protein weighting averages the fraction of sites found in each structure. The **4 Å** scoring threshold is separate from the **2 Å** preprocessing tolerance.
+Each reference site is scored independently. Site weighting gives every site equal weight. Protein weighting averages the fraction of sites found in each structure.
+The 4A scoring threshold is separate from the 2A preprocessing tolerance
 
 ### File write locations
 
