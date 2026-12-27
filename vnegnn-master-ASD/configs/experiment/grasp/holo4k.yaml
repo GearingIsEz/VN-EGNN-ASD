@@ -1,6 +1,0 @@
-# @package _global_
-
-defaults:
-  - /experiment/grasp/default
-
-train_valid_split: holo4k(mlig)_uniprot
